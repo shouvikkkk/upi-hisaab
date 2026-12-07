@@ -177,7 +177,9 @@ def read_statement_csv(text: str) -> tuple[list[Transaction], list[str]]:
         if debit_col is not None or credit_col is not None:
             debit = parse_amount(cell(debit_col))
             credit = parse_amount(cell(credit_col))
-            if debit is not None and credit is not None:
+            # Both filled means both hold real money: a 0.00 in a column
+            # is the bank's way of writing "empty" (see amounts.py).
+            if debit is not None and debit != 0 and credit is not None and credit != 0:
                 both_filled = True
             result = split_debit_credit(cell(debit_col), cell(credit_col), cell(marker_col))
             if result is not None:
