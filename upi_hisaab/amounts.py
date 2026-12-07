@@ -47,16 +47,23 @@ def split_debit_credit(
 ) -> tuple[Decimal, str] | None:
     """Work out (amount, direction) from debit/credit columns + Dr/Cr marker.
 
-    Returns None when neither column holds a usable amount. When both
-    columns hold amounts (a malformed row), the debit wins and the caller
-    is expected to flag the row — see statements.py.
+    Returns None when neither column holds a usable amount. A zero in a
+    column means "no movement here" — banks write 0.00 in the empty
+    column instead of leaving it blank — so zero counts as empty, not
+    as a real amount. When both columns hold non-zero amounts (a
+    malformed row), the debit wins and the caller is expected to flag
+    the row — see statements.py.
     """
     debit = parse_amount(debit_raw)
     credit = parse_amount(credit_raw)
     marker = (marker_raw or "").strip().upper()
+    if debit == 0:
+        debit = None
+    if credit == 0:
+        credit = None
     if debit is not None and credit is not None:
-        # Both filled: trust the larger one is the real movement and let
-        # the statement reader flag the row; here debit wins by convention.
+        # Both filled: debit wins by convention; the statement reader
+        # flags the row.
         return debit, "debit"
     if debit is not None:
         return debit, "debit"
