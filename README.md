@@ -18,7 +18,7 @@ upi-hisaab does the job from the statement file itself, on your own computer.
 
 ## What it does
 
-1. **Reads your statement** — a CSV export from net banking (SBI, HDFC, ICICI and generic layouts; it works out the columns itself). Comma, semicolon, tab and pipe separators all work, dates with a time of day (`01/11/2026 14:32`) are fine, and files saved in Windows-1252/Latin-1 encoding are read instead of crashing.
+1. **Reads your statement** — a CSV export from net banking (SBI, HDFC, ICICI and generic layouts; it works out the columns itself). Comma, semicolon, tab and pipe separators all work, dates with a time of day (`01/11/2026 14:32`) are fine, files saved in Windows-1252/Latin-1 encoding are read instead of crashing, and a `0.00` written in the empty Debit/Credit column is read as empty — so a ₹50,000 salary credit is never lost to a zero in the other column.
 2. **Decodes every line** — the 12-digit UPI reference, the shop or person, the channel (UPI / IMPS / NEFT / card / ATM).
 3. **Sorts real spending from money that only looks spent:**
    - the same payment listed twice (UPI app + bank statement) is counted **once**,
@@ -151,7 +151,7 @@ Paid to:   SWIGGY
 python3 -m unittest discover -s tests
 ```
 
-82 tests, covering date/amount formats (including dates with a time of day), narration grammar, all three bank layouts plus semicolon/tab/pipe separators, de-duplication, refunds (including one purchase matching only one refund), reversals, self-transfers, the UPI Lite trap, recurring detection, cross-month refunds and subscriptions in `--month` reports, Latin-1-encoded files, and the full end-to-end report on the sample statement.
+89 tests, covering date/amount formats (including dates with a time of day), narration grammar, all three bank layouts plus semicolon/tab/pipe separators, `0.00` in the empty Debit/Credit column, de-duplication, refunds (including one purchase matching only one refund), reversals, self-transfers, the UPI Lite trap, recurring detection, cross-month refunds and subscriptions in `--month` reports, Latin-1-encoded files, and the full end-to-end report on the sample statement.
 
 ## License
 
