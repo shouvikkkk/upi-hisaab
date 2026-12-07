@@ -127,6 +127,33 @@ class TestStatementWarnings(unittest.TestCase):
         self.assertEqual(len(txns), 1)
         self.assertTrue(any("both debit and credit" in w for w in warnings))
 
+    def test_zero_in_opposite_column_is_empty(self):
+        # Some banks write 0.00 in the empty column instead of leaving
+        # it blank. The salary credit must land as income, with no
+        # "both filled" warning.
+        csv_text = (
+            "Date,Narration,Debit,Credit\n"
+            "01/11/2026,NEFT-SALARY ACME PVT LTD,0.00,50000.00\n"
+            "02/11/2026,UPI/412345678901/P2M/9876543210@okhdfcbank/SWIGGY,349.00,0.00\n"
+        )
+        txns, warnings = read_statement_csv(csv_text)
+        self.assertEqual(len(txns), 2)
+        self.assertEqual(txns[0].direction, "credit")
+        self.assertEqual(txns[0].amount, Decimal("50000.00"))
+        self.assertEqual(txns[1].direction, "debit")
+        self.assertEqual(txns[1].amount, Decimal("349.00"))
+        self.assertEqual(warnings, [])
+
+    def test_both_columns_zero_is_reported(self):
+        csv_text = (
+            "Date,Narration,Debit,Credit\n"
+            "01/11/2026,UPI/412345678901/P2M/9876543210@okhdfcbank/SWIGGY,0.00,0.00\n"
+        )
+        txns, warnings = read_statement_csv(csv_text)
+        self.assertEqual(len(txns), 0)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("could not read the amount", warnings[0])
+
 
 if __name__ == "__main__":
     unittest.main()
