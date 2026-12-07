@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+
+Some banks write `0.00` in the empty Debit/Credit column instead of
+leaving it blank. The old code read that `0.00` as a real amount, so a
+₹50,000 salary credit was recorded as a ₹0.00 debit — the salary
+vanished from income entirely, and the row was wrongly flagged as
+"both debit and credit are filled". Reproduced against the old code
+first, then fixed.
+
+- **A `0.00` in a Debit/Credit column now means "empty".** A credit
+  row with `Debit 0.00, Credit 50000.00` is a ₹50,000 credit, and a
+  debit row with `Credit 0.00` is a normal debit — with no spurious
+  warning either way. A row where both columns are `0.00` moves no
+  money and is reported like any other unreadable-amount row.
+- **Both-filled rows still get flagged.** Only genuinely non-zero
+  amounts in both columns trigger the "both debit and credit are
+  filled" warning; the debit still wins for the amount.
+
 ## 0.2.0 — 2026-11-27
 
 Real statement files are messier than the clean sample. This release
